@@ -62,7 +62,7 @@ actions:
 - Built for [Soranix](https://github.com/mixooo/Soranix) by mixooo.
 
 ## 📢 Join us
-- [Home Assistant Malaysia](https://www.facebook.com/groups/homeassistantmalaysia)
+- [Soranix Discord](https://discord.gg/NGJ5wzVEd5) for help, ideas and news.
 
 ## 📄 License
 [MIT](LICENSE)
