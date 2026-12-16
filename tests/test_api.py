@@ -29,15 +29,22 @@ class FakeResponse:
         status: int,
         data: object = None,
         json_exc: Exception | None = None,
+        raw: bytes = b"",
+        headers: dict | None = None,
     ) -> None:
         self.status = status
         self._data = data
         self._json_exc = json_exc
+        self._raw = raw
+        self.headers = headers or {}
 
     async def json(self, content_type=None):
         if self._json_exc is not None:
             raise self._json_exc
         return self._data
+
+    async def read(self) -> bytes:
+        return self._raw
 
     async def __aenter__(self):
         return self
@@ -125,6 +132,20 @@ async def test_auth_connection_and_malformed_json_errors() -> None:
     client, _ = make_client(200, data=["not", "a", "dict"])
     with pytest.raises(SoranixError, match="Unexpected response"):
         await client.async_get_status()
+
+
+@pytest.mark.asyncio
+async def test_get_cover_proxy() -> None:
+    """Verify async_get_cover returns image bytes on 200 and None on 404."""
+    session = MagicMock(spec=aiohttp.ClientSession)
+    session.request.return_value = FakeResponse(200, {}, raw=b"PNGDATA", headers={"Content-Type": "image/png"})
+    client = SoranixApiClient(session, "192.168.0.179", 8889, "test-token")
+    data, ctype = await client.async_get_cover()
+    assert data == b"PNGDATA"
+    assert ctype == "image/png"
+
+    session.request.return_value = FakeResponse(404, {})
+    assert await client.async_get_cover() == (None, None)
 
 
 def test_manifest_hassfest_order_and_version_sync() -> None:

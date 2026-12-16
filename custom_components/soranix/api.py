@@ -139,3 +139,19 @@ class SoranixApiClient:
     async def async_set_repeat(self, repeat: str) -> dict[str, Any]:
         """Set repeat mode ('off', 'all', or 'one')."""
         return await self._request("POST", "repeat", {"repeat": repeat})
+
+    async def async_get_cover(self) -> tuple[bytes | None, str | None]:
+        """Fetch the current track's cover image bytes and content type."""
+        url = f"{self._base_url}/cover"
+        headers = {"Authorization": f"Bearer {self._token}"}
+        timeout = aiohttp.ClientTimeout(total=REQUEST_TIMEOUT)
+        try:
+            async with self._session.request(
+                "GET", url, headers=headers, timeout=timeout
+            ) as resp:
+                if resp.status != 200:
+                    return None, None
+                content_type = resp.headers.get("Content-Type", "image/jpeg")
+                return await resp.read(), content_type
+        except (aiohttp.ClientError, TimeoutError):
+            return None, None

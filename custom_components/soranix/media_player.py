@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Coroutine
 from datetime import datetime
+import hashlib
 from typing import Any
 
 from homeassistant.components.media_player import (
@@ -52,6 +53,7 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
     _attr_name = None
     _attr_device_class = MediaPlayerDeviceClass.SPEAKER
     _attr_media_content_type = MediaType.MUSIC
+    _attr_media_image_remotely_accessible = False
     _attr_supported_features = (
         MediaPlayerEntityFeature.PLAY
         | MediaPlayerEntityFeature.PAUSE
@@ -63,7 +65,9 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
         | MediaPlayerEntityFeature.SHUFFLE_SET
         | MediaPlayerEntityFeature.REPEAT_SET
     )
-    _unrecorded_attributes = frozenset({"service", "track_uri"})
+    _unrecorded_attributes = frozenset(
+        {"service", "track_uri", "track_type", "track_link"}
+    )
 
     def __init__(
         self, coordinator: SoranixCoordinator, entry: SoranixConfigEntry
@@ -142,6 +146,20 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
         )
 
     @property
+    def media_image_hash(self) -> str | None:
+        """Return a hash of the current cover URL for HA's media proxy cache."""
+        cover = self._track.get("cover")
+        if not cover:
+            return None
+        return hashlib.sha256(str(cover).encode("utf-8")).hexdigest()[:16]
+
+    async def async_get_media_image(self) -> tuple[bytes | None, str | None]:
+        """Fetch cover image bytes through Soranix's authenticated /cover endpoint."""
+        if not self._track.get("cover"):
+            return None, None
+        return await self.coordinator.client.async_get_cover()
+
+    @property
     def media_duration(self) -> int | None:
         """Return the duration of current track in seconds."""
         dur_ms = self._status.get("duration_ms")
@@ -181,6 +199,10 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
             attrs["service"] = svc
         if uri := self._track.get("uri"):
             attrs["track_uri"] = uri
+        if kind := self._track.get("type"):
+            attrs["track_type"] = kind
+        if link := self._track.get("link"):
+            attrs["track_link"] = link
         return attrs
 
     async def _async_send(self, coro: Coroutine[Any, Any, Any]) -> None:
