@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Coroutine
 from datetime import datetime
-import hashlib
 from typing import Any
 
 from homeassistant.components.media_player import (

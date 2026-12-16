@@ -2,22 +2,21 @@
 
 from __future__ import annotations
 
-try:
+import contextlib
+
+with contextlib.suppress(ImportError, RuntimeError, OSError):
     import pycares
 
     if hasattr(pycares, "_shutdown_manager"):
         pycares._shutdown_manager.start()
     else:
         pycares.Channel()
-except Exception:
-    pass
 
 from collections.abc import Generator
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TOKEN
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
