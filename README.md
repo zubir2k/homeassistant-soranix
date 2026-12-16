@@ -13,7 +13,8 @@
 - Live playback state (`playing`, `paused`, `idle`), track title, artist, album, cover art, duration, and position.
 - Full transport controls: **Play**, **Pause**, **Stop**, **Next**, **Previous**, **Seek**, **Volume**, **Shuffle**, and **Repeat**.
 - Reports the active Soranix music service (`spotify`, `ytm`, `sc`, `nd`, `px`, `rb`, `lf`) as `source`.
-- Authenticated via Soranix's 256-bit Bearer token with automatic re-authentication flow if the token is rotated.
+- Authenticated via Soranix's 256-bit Bearer token with automatic re-authentication and reconfigure flows if the token or IP changes.
+- Config entry diagnostics with automatic redaction of host and token secrets.
 
 ## Installation
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zubir2k&repository=homeassistant-soranix&category=integration)
@@ -34,11 +35,11 @@
 ## Example Automation
 ```yaml
 alias: Pause Soranix when leaving home
-trigger:
-  - platform: state
+triggers:
+  - trigger: state
     entity_id: person.zubir
     from: "home"
-action:
+actions:
   - action: media_player.media_pause
     target:
       entity_id: media_player.soranix_192_168_1_50

@@ -24,7 +24,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SoranixConfigEntry) -> b
         port=entry.data.get(CONF_PORT, DEFAULT_PORT),
         token=entry.data[CONF_TOKEN],
     )
-    coordinator = SoranixCoordinator(hass, client)
+    coordinator = SoranixCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = coordinator

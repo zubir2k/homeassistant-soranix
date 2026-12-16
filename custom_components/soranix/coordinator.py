@@ -4,14 +4,22 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import SoranixApiClient, SoranixAuthError, SoranixConnectionError, SoranixError
+from .api import (
+    SoranixApiClient,
+    SoranixAuthError,
+    SoranixConnectionError,
+    SoranixError,
+)
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
+
+if TYPE_CHECKING:
+    from . import SoranixConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -19,11 +27,19 @@ _LOGGER = logging.getLogger(__name__)
 class SoranixCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator that polls Soranix playback status."""
 
-    def __init__(self, hass: HomeAssistant, client: SoranixApiClient) -> None:
+    config_entry: SoranixConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config_entry: SoranixConfigEntry,
+        client: SoranixApiClient,
+    ) -> None:
         """Initialize the Soranix coordinator."""
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=DOMAIN,
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
         )

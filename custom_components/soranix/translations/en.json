@@ -12,9 +12,18 @@
       },
       "reauth_confirm": {
         "title": "Re-authenticate Soranix",
-        "description": "The Soranix API token was rejected. Copy the current token from Settings > Local API in Soranix.",
+        "description": "The Soranix API token for {host} was rejected. Copy the current token from Settings > Local API in Soranix.",
         "data": {
           "token": "API Bearer token"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Soranix",
+        "description": "Update the host, port, or API Bearer token for your Soranix instance. Leave the token blank to keep the existing token.",
+        "data": {
+          "host": "Host / IP address",
+          "port": "Port",
+          "token": "API Bearer token (optional)"
         }
       }
     },
@@ -25,7 +34,16 @@
     },
     "abort": {
       "already_configured": "This Soranix instance is already configured.",
-      "reauth_successful": "Re-authentication was successful."
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Re-configuration was successful."
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Soranix authentication failed. Please re-authenticate with the current Bearer token."
+    },
+    "command_failed": {
+      "message": "Failed to send command to Soranix: {error}"
     }
   }
 }

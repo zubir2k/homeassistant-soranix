@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Coroutine
 from datetime import datetime
 from typing import Any
 
@@ -14,14 +15,18 @@ from homeassistant.components.media_player import (
     RepeatMode,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import SoranixConfigEntry
+from .api import SoranixAuthError, SoranixConnectionError, SoranixError
 from .const import DOMAIN
 from .coordinator import SoranixCoordinator
+
+PARALLEL_UPDATES = 1
 
 REPEAT_MAP: dict[str, RepeatMode] = {
     "off": RepeatMode.OFF,
@@ -34,7 +39,7 @@ REVERSE_REPEAT_MAP: dict[RepeatMode, str] = {v: k for k, v in REPEAT_MAP.items()
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SoranixConfigEntry,
-    async_add_entities: AddConfigEntryEntitiesCallback,
+    async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Soranix media player from a config entry."""
     async_add_entities([SoranixMediaPlayer(entry.runtime_data, entry)])
@@ -78,7 +83,8 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        self._position_updated_at = dt_util.utcnow()
+        if self._status.get("position_ms") is not None:
+            self._position_updated_at = dt_util.utcnow()
         super()._handle_coordinator_update()
 
     @property
@@ -129,19 +135,23 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
     def media_image_url(self) -> str | None:
         """Return the cover image URL of the current track."""
         cover = self._track.get("cover")
-        return str(cover) if cover and str(cover).startswith(("http://", "https://")) else None
+        return (
+            str(cover)
+            if cover and str(cover).startswith(("http://", "https://"))
+            else None
+        )
 
     @property
     def media_duration(self) -> int | None:
         """Return the duration of current track in seconds."""
         dur_ms = self._status.get("duration_ms")
-        return int(dur_ms // 1000) if dur_ms and dur_ms > 0 else None
+        return int(dur_ms) // 1000 if dur_ms and dur_ms > 0 else None
 
     @property
     def media_position(self) -> int | None:
         """Return the position of current track in seconds."""
         pos_ms = self._status.get("position_ms")
-        return int(pos_ms // 1000) if pos_ms is not None and self._track else None
+        return max(0, int(pos_ms) // 1000) if pos_ms is not None and self._track else None
 
     @property
     def media_position_updated_at(self) -> datetime | None:
@@ -173,49 +183,64 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
             attrs["track_uri"] = uri
         return attrs
 
+    async def _async_send(self, coro: Coroutine[Any, Any, Any]) -> None:
+        """Execute a Soranix API command and translate errors for Home Assistant."""
+        try:
+            await coro
+        except SoranixAuthError as err:
+            self.coordinator.config_entry.async_start_reauth(self.hass)
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="auth_failed",
+            ) from err
+        except (SoranixConnectionError, SoranixError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        await self.coordinator.async_request_refresh()
+
     async def async_media_play(self) -> None:
         """Send play command."""
-        await self.coordinator.client.async_command("play")
-        await self.coordinator.async_request_refresh()
+        await self._async_send(self.coordinator.client.async_command("play"))
 
     async def async_media_pause(self) -> None:
         """Send pause command."""
-        await self.coordinator.client.async_command("pause")
-        await self.coordinator.async_request_refresh()
+        await self._async_send(self.coordinator.client.async_command("pause"))
 
     async def async_media_stop(self) -> None:
         """Send stop command."""
-        await self.coordinator.client.async_command("stop")
-        await self.coordinator.async_request_refresh()
+        await self._async_send(self.coordinator.client.async_command("stop"))
 
     async def async_media_next_track(self) -> None:
         """Send next track command."""
-        await self.coordinator.client.async_command("next")
-        await self.coordinator.async_request_refresh()
+        await self._async_send(self.coordinator.client.async_command("next"))
 
     async def async_media_previous_track(self) -> None:
         """Send previous track command."""
-        await self.coordinator.client.async_command("prev")
-        await self.coordinator.async_request_refresh()
+        await self._async_send(self.coordinator.client.async_command("prev"))
 
     async def async_set_volume_level(self, volume: float) -> None:
         """Set volume level (0..1)."""
-        await self.coordinator.client.async_set_volume(round(volume * 100))
-        await self.coordinator.async_request_refresh()
+        await self._async_send(
+            self.coordinator.client.async_set_volume(round(volume * 100))
+        )
 
     async def async_media_seek(self, position: float) -> None:
         """Seek to position in seconds."""
-        await self.coordinator.client.async_seek(round(position * 1000))
-        await self.coordinator.async_request_refresh()
+        await self._async_send(
+            self.coordinator.client.async_seek(round(position * 1000))
+        )
 
     async def async_set_shuffle(self, shuffle: bool) -> None:
         """Enable or disable shuffle."""
-        await self.coordinator.client.async_set_shuffle(shuffle)
-        await self.coordinator.async_request_refresh()
+        await self._async_send(self.coordinator.client.async_set_shuffle(shuffle))
 
     async def async_set_repeat(self, repeat: RepeatMode) -> None:
         """Set repeat mode."""
-        await self.coordinator.client.async_set_repeat(
-            REVERSE_REPEAT_MAP.get(repeat, "off")
+        await self._async_send(
+            self.coordinator.client.async_set_repeat(
+                REVERSE_REPEAT_MAP.get(repeat, "off")
+            )
         )
-        await self.coordinator.async_request_refresh()

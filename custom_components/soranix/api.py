@@ -21,6 +21,16 @@ class SoranixAuthError(SoranixError):
     """Raised when the Soranix Bearer token or host check fails."""
 
 
+def normalize_host(host: str) -> str:
+    """Normalize user-supplied host/IP by stripping scheme and trailing slashes."""
+    cleaned = host.strip()
+    for prefix in ("http://", "https://"):
+        if cleaned.lower().startswith(prefix):
+            cleaned = cleaned[len(prefix) :]
+            break
+    return cleaned.rstrip("/")
+
+
 class SoranixApiClient:
     """Client for communicating with Soranix Local API."""
 
@@ -33,10 +43,15 @@ class SoranixApiClient:
     ) -> None:
         """Initialize the Soranix API client."""
         self._session = session
-        self._host = host.strip()
+        self._host = normalize_host(host)
         self._port = port
         self._token = token.strip()
-        self._base_url = f"http://{self._host}:{self._port}/api/v1"
+        host_part = (
+            f"[{self._host}]"
+            if ":" in self._host and not self._host.startswith("[")
+            else self._host
+        )
+        self._base_url = f"http://{host_part}:{self._port}/api/v1"
 
     @property
     def host(self) -> str:
@@ -71,12 +86,32 @@ class SoranixApiClient:
             ) as resp:
                 if resp.status in (401, 403):
                     raise SoranixAuthError(f"Authentication failed ({resp.status})")
-                if resp.status >= 400:
+                try:
                     data = await resp.json(content_type=None)
-                    raise SoranixError(data.get("error", f"HTTP {resp.status}"))
-                return await resp.json(content_type=None)
+                except (ValueError, aiohttp.ContentTypeError) as err:
+                    if resp.status >= 400:
+                        raise SoranixError(f"HTTP {resp.status}") from err
+                    raise SoranixError(
+                        f"Invalid JSON response from Soranix (HTTP {resp.status})"
+                    ) from err
+
+                if resp.status >= 400:
+                    msg = (
+                        data.get("error", f"HTTP {resp.status}")
+                        if isinstance(data, dict)
+                        else f"HTTP {resp.status}"
+                    )
+                    raise SoranixError(str(msg))
+
+                if not isinstance(data, dict):
+                    raise SoranixError(
+                        f"Unexpected response payload from Soranix (HTTP {resp.status})"
+                    )
+                return data
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise SoranixConnectionError(f"Cannot reach Soranix at {url}: {err}") from err
+            raise SoranixConnectionError(
+                f"Cannot reach Soranix at {url}: {err}"
+            ) from err
 
     async def async_get_status(self) -> dict[str, Any]:
         """Fetch the current player status."""
@@ -93,7 +128,9 @@ class SoranixApiClient:
 
     async def async_seek(self, position_ms: int) -> dict[str, Any]:
         """Seek to a position in milliseconds."""
-        return await self._request("POST", "seek", {"position_ms": max(0, int(position_ms))})
+        return await self._request(
+            "POST", "seek", {"position_ms": max(0, int(position_ms))}
+        )
 
     async def async_set_shuffle(self, shuffle: bool) -> dict[str, Any]:
         """Set shuffle state."""

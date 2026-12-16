@@ -12,9 +12,18 @@
       },
       "reauth_confirm": {
         "title": "Sahkan semula Soranix",
-        "description": "Token API Soranix ditolak. Salin token semasa daripada Tetapan > Local API dalam Soranix.",
+        "description": "Token API Soranix untuk {host} ditolak. Salin token semasa daripada Tetapan > Local API dalam Soranix.",
         "data": {
           "token": "Token Bearer API"
+        }
+      },
+      "reconfigure": {
+        "title": "Konfigurasi semula Soranix",
+        "description": "Kemas kini hos, port atau token Bearer API bagi Soranix anda. Biarkan ruangan token kosong untuk mengekalkan token sedia ada.",
+        "data": {
+          "host": "Hos / Alamat IP",
+          "port": "Port",
+          "token": "Token Bearer API (pilihan)"
         }
       }
     },
@@ -25,7 +34,16 @@
     },
     "abort": {
       "already_configured": "Soranix ini telah pun dikonfigurasikan.",
-      "reauth_successful": "Pengesahan semula berjaya."
+      "reauth_successful": "Pengesahan semula berjaya.",
+      "reconfigure_successful": "Konfigurasi semula berjaya."
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Pengesahan Soranix gagal. Sila sahkan semula dengan token Bearer semasa."
+    },
+    "command_failed": {
+      "message": "Gagal menghantar arahan ke Soranix: {error}"
     }
   }
 }

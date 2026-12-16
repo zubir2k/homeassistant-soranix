@@ -2,40 +2,41 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 from pathlib import Path
-import sys
 from unittest.mock import MagicMock
 
 import aiohttp
 import pytest
 
+from custom_components.soranix import const as const_mod
+from custom_components.soranix.api import (
+    SoranixApiClient,
+    SoranixAuthError,
+    SoranixConnectionError,
+    SoranixError,
+    normalize_host,
+)
+
 COMP_DIR = Path(__file__).resolve().parent.parent / "custom_components" / "soranix"
-
-# Load api.py and const.py directly without requiring homeassistant core installed locally
-const_spec = importlib.util.spec_from_file_location("soranix_const", COMP_DIR / "const.py")
-const_mod = importlib.util.module_from_spec(const_spec)
-sys.modules["custom_components.soranix.const"] = const_mod
-const_spec.loader.exec_module(const_mod)
-
-api_spec = importlib.util.spec_from_file_location("custom_components.soranix.api", COMP_DIR / "api.py")
-api_mod = importlib.util.module_from_spec(api_spec)
-api_spec.loader.exec_module(api_mod)
-
-SoranixApiClient = api_mod.SoranixApiClient
-SoranixAuthError = api_mod.SoranixAuthError
-SoranixConnectionError = api_mod.SoranixConnectionError
 
 
 class FakeResponse:
     """Minimal async context manager mocking aiohttp.ClientResponse."""
 
-    def __init__(self, status: int, data: dict) -> None:
+    def __init__(
+        self,
+        status: int,
+        data: object = None,
+        json_exc: Exception | None = None,
+    ) -> None:
         self.status = status
         self._data = data
+        self._json_exc = json_exc
 
-    async def json(self, content_type=None) -> dict:
+    async def json(self, content_type=None):
+        if self._json_exc is not None:
+            raise self._json_exc
         return self._data
 
     async def __aenter__(self):
@@ -45,17 +46,33 @@ class FakeResponse:
         return False
 
 
-def make_client(status: int = 200, data: dict | None = None, exc: Exception | None = None):
+def make_client(
+    status: int = 200,
+    data: object = None,
+    exc: Exception | None = None,
+    json_exc: Exception | None = None,
+    host: str = "192.0.2.10",
+):
     """Create a SoranixApiClient with a mocked aiohttp.ClientSession."""
     session = MagicMock(spec=aiohttp.ClientSession)
     if exc:
         session.request.side_effect = exc
     else:
-        session.request.return_value = FakeResponse(status, data or {"ok": True})
-    return SoranixApiClient(session, "192.168.0.179", 8889, "test-token"), session
+        payload = {"ok": True} if data is None and json_exc is None else data
+        session.request.return_value = FakeResponse(status, payload, json_exc=json_exc)
+    return SoranixApiClient(session, host, 8889, "test-token"), session
 
 
-@pytest.mark.asyncio
+def test_normalize_host_and_ipv6() -> None:
+    """Verify scheme/slash stripping and IPv6 bracketing."""
+    assert normalize_host("  http://192.0.2.10/ ") == "192.0.2.10"
+    assert normalize_host("https://soranix.local///") == "soranix.local"
+
+    client, _ = make_client(host="::1")
+    assert client.host == "::1"
+    assert client._base_url == "http://[::1]:8889/api/v1"
+
+
 async def test_get_status_and_auth_header() -> None:
     """Verify GET /api/v1/status sends Bearer token and parses JSON."""
     payload = {"state": "playing", "volume": 45, "track": {"title": "Test"}}
@@ -64,11 +81,10 @@ async def test_get_status_and_auth_header() -> None:
     assert res == payload
     call = session.request.call_args
     assert call.args[0] == "GET"
-    assert call.args[1] == "http://192.168.0.179:8889/api/v1/status"
+    assert call.args[1] == "http://192.0.2.10:8889/api/v1/status"
     assert call.kwargs["headers"]["Authorization"] == "Bearer test-token"
 
 
-@pytest.mark.asyncio
 async def test_commands_and_clamping() -> None:
     """Verify POST commands, volume clamping, seek, shuffle, and repeat."""
     client, session = make_client(200, {"ok": True})
@@ -88,15 +104,26 @@ async def test_commands_and_clamping() -> None:
     assert session.request.call_args.kwargs["json"] == {"repeat": "all"}
 
 
-@pytest.mark.asyncio
-async def test_auth_and_connection_errors() -> None:
-    """Verify 401/403 raises SoranixAuthError and network failure raises SoranixConnectionError."""
+async def test_auth_connection_and_malformed_json_errors() -> None:
+    """Verify auth, connection, HTTP error, and non-JSON responses raise typed errors."""
     client, _ = make_client(401, {"error": "unauthorized"})
     with pytest.raises(SoranixAuthError):
         await client.async_get_status()
 
     client, _ = make_client(exc=aiohttp.ClientError("refused"))
     with pytest.raises(SoranixConnectionError):
+        await client.async_get_status()
+
+    client, _ = make_client(502, json_exc=ValueError("not json"))
+    with pytest.raises(SoranixError, match="HTTP 502"):
+        await client.async_get_status()
+
+    client, _ = make_client(200, json_exc=ValueError("broken json"))
+    with pytest.raises(SoranixError, match="Invalid JSON"):
+        await client.async_get_status()
+
+    client, _ = make_client(200, data=["not", "a", "dict"])
+    with pytest.raises(SoranixError, match="Unexpected response"):
         await client.async_get_status()
 
 
@@ -107,6 +134,7 @@ def test_manifest_hassfest_order_and_version_sync() -> None:
     assert keys[:2] == ["domain", "name"]
     assert keys[2:] == sorted(keys[2:])
     assert manifest["version"] == const_mod.VERSION
+    assert manifest["quality_scale"] == "silver"
 
 
 def test_brand_images_strict() -> None:
@@ -123,6 +151,7 @@ def test_brand_images_strict() -> None:
 
 def test_translation_parity() -> None:
     """Verify strings.json, en.json, and ms.json share identical key paths."""
+
     def keys(obj: dict, prefix: str = "") -> set[str]:
         out: set[str] = set()
         for k, v in obj.items():
@@ -134,6 +163,10 @@ def test_translation_parity() -> None:
         return out
 
     s = keys(json.loads((COMP_DIR / "strings.json").read_text(encoding="utf-8")))
-    e = keys(json.loads((COMP_DIR / "translations" / "en.json").read_text(encoding="utf-8")))
-    ms = keys(json.loads((COMP_DIR / "translations" / "ms.json").read_text(encoding="utf-8")))
+    e = keys(
+        json.loads((COMP_DIR / "translations" / "en.json").read_text(encoding="utf-8"))
+    )
+    ms = keys(
+        json.loads((COMP_DIR / "translations" / "ms.json").read_text(encoding="utf-8"))
+    )
     assert s == e == ms
