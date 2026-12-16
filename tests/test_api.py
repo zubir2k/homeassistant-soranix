@@ -110,14 +110,12 @@ def test_manifest_hassfest_order_and_version_sync() -> None:
 
 
 def test_brand_images_strict() -> None:
-    """Verify brand/ contains only the 8 allowed raster PNG files."""
+    """Verify brand/ contains only allowed raster PNG files."""
     expected = {
         "icon.png",
         "icon@2x.png",
         "logo.png",
         "logo@2x.png",
-        "dark_icon.png",
-        "dark_icon@2x.png",
         "dark_logo.png",
         "dark_logo@2x.png",
     }
