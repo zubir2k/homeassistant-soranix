@@ -17,10 +17,18 @@
 - Config entry diagnostics with automatic redaction of host and token secrets.
 
 ## Installation
+
+### With Marketplace / HACS (Recommended)
+
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zubir2k&repository=homeassistant-soranix&category=integration)
 
-1. Open **HACS > Integrations > Custom repositories** and add `https://github.com/zubir2k/homeassistant-soranix` (Category: **Integration**).
-2. Or copy `custom_components/soranix` into your Home Assistant `config/custom_components/` directory and restart Home Assistant.
+1. Click the badge above, or open **Settings > Marketplace** (Home Assistant 2026.11+) / **HACS > Integrations** and add `https://github.com/zubir2k/homeassistant-soranix` as a custom repository (Category: **Integration**).
+2. Download **Soranix** and restart Home Assistant.
+
+### Manual
+
+1. Copy `custom_components/soranix` into your Home Assistant `config/custom_components/` directory.
+2. Restart Home Assistant.
 
 ## Setup
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=soranix)
@@ -47,7 +55,7 @@ actions:
 
 ## 🗑️ Removal
 1. Go to **Settings > Devices & services**, select **Soranix**, and choose **Delete**.
-2. Remove the integration from **HACS** (or delete `config/custom_components/soranix`).
+2. Open **Settings > Marketplace** (Home Assistant 2026.11+) or **HACS**, find **Soranix**, and select **Remove** (or delete `config/custom_components/soranix`).
 3. Restart Home Assistant.
 
 ## 🎖️ Credits & Attribution
