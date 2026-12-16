@@ -116,8 +116,6 @@ def test_brand_images_strict() -> None:
         "icon@2x.png",
         "logo.png",
         "logo@2x.png",
-        "dark_logo.png",
-        "dark_logo@2x.png",
     }
     actual = {p.name for p in (COMP_DIR / "brand").iterdir()}
     assert actual == expected
