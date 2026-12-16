@@ -41,7 +41,7 @@ trigger:
 action:
   - action: media_player.media_pause
     target:
-      entity_id: media_player.soranix_192_168_0_179
+      entity_id: media_player.soranix_192_168_1_50
 ```
 
 ## 🗑️ Removal
