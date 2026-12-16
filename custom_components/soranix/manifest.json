@@ -1,0 +1,14 @@
+{
+  "domain": "soranix",
+  "name": "Soranix",
+  "categories": ["media_entertainment"],
+  "codeowners": ["@zubir2k"],
+  "config_flow": true,
+  "documentation": "https://github.com/zubir2k/homeassistant-soranix",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/zubir2k/homeassistant-soranix/issues",
+  "loggers": ["custom_components.soranix"],
+  "requirements": [],
+  "version": "0.1.0"
+}

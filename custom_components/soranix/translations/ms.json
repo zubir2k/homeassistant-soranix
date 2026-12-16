@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sambung ke Soranix",
+        "description": "Aktifkan Local API dan Benarkan rangkaian tempatan dalam Soranix (Tetapan > Local API), kemudian masukkan alamat IP PC dan token API anda.",
+        "data": {
+          "host": "Hos / Alamat IP",
+          "port": "Port",
+          "token": "Token Bearer API"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sahkan semula Soranix",
+        "description": "Token API Soranix ditolak. Salin token semasa daripada Tetapan > Local API dalam Soranix.",
+        "data": {
+          "token": "Token Bearer API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Tidak dapat menyambung ke Soranix. Pastikan Local API dan Benarkan rangkaian tempatan diaktifkan.",
+      "invalid_auth": "Token API tidak sah atau hos ditolak (401/403).",
+      "unknown": "Ralat tidak dijangka"
+    },
+    "abort": {
+      "already_configured": "Soranix ini telah pun dikonfigurasikan.",
+      "reauth_successful": "Pengesahan semula berjaya."
+    }
+  }
+}

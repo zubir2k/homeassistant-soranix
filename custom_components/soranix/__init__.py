@@ -1,0 +1,37 @@
+"""The Soranix integration."""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TOKEN, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .api import SoranixApiClient
+from .const import DEFAULT_PORT
+from .coordinator import SoranixCoordinator
+
+PLATFORMS: list[Platform] = [Platform.MEDIA_PLAYER]
+
+type SoranixConfigEntry = ConfigEntry[SoranixCoordinator]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: SoranixConfigEntry) -> bool:
+    """Set up Soranix from a config entry."""
+    client = SoranixApiClient(
+        session=async_get_clientsession(hass),
+        host=entry.data[CONF_HOST],
+        port=entry.data.get(CONF_PORT, DEFAULT_PORT),
+        token=entry.data[CONF_TOKEN],
+    )
+    coordinator = SoranixCoordinator(hass, client)
+    await coordinator.async_config_entry_first_refresh()
+
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: SoranixConfigEntry) -> bool:
+    """Unload a Soranix config entry."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

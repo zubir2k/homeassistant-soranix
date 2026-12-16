@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Soranix",
+        "description": "Enable Local API and Allow local network in Soranix (Settings > Local API), then enter your PC's IP address and API token.",
+        "data": {
+          "host": "Host / IP address",
+          "port": "Port",
+          "token": "API Bearer token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Soranix",
+        "description": "The Soranix API token was rejected. Copy the current token from Settings > Local API in Soranix.",
+        "data": {
+          "token": "API Bearer token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to Soranix. Ensure Local API and Allow local network are enabled.",
+      "invalid_auth": "Invalid API token or host rejected (401/403).",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This Soranix instance is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  }
+}

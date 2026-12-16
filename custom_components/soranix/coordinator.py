@@ -1,0 +1,39 @@
+"""DataUpdateCoordinator for the Soranix integration."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+import logging
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .api import SoranixApiClient, SoranixAuthError, SoranixConnectionError, SoranixError
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class SoranixCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Coordinator that polls Soranix playback status."""
+
+    def __init__(self, hass: HomeAssistant, client: SoranixApiClient) -> None:
+        """Initialize the Soranix coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            name=DOMAIN,
+            update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
+        )
+        self.client = client
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        """Fetch latest status from Soranix."""
+        try:
+            return await self.client.async_get_status()
+        except SoranixAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except (SoranixConnectionError, SoranixError) as err:
+            raise UpdateFailed(str(err)) from err
