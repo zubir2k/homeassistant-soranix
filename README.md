@@ -7,7 +7,7 @@
 [![GitHub Release](https://img.shields.io/github/release/zubir2k/homeassistant-soranix.svg)](https://github.com/zubir2k/homeassistant-soranix/releases/)
 
 > [!Note]
-> Requires Home Assistant 2024.11 or newer. On Home Assistant 2026.11+ it installs from **Settings > Marketplace**.
+> Requires **Soranix 1.0.350 or newer** (with Local API LAN support) and **Home Assistant 2024.11 or newer**. On Home Assistant 2026.11+ it installs from **Settings > Marketplace**.
 
 ## Features
 - Live playback state (`playing`, `paused`, `idle`), track title, artist, album, cover art, duration, and position.
