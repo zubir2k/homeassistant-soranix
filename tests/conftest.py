@@ -12,6 +12,12 @@ with contextlib.suppress(ImportError, RuntimeError, OSError):
     else:
         pycares.Channel()
 
+with contextlib.suppress(ImportError, AttributeError):
+    import habluetooth.util as _hbt_util
+
+    if not hasattr(_hbt_util, "recover_adapter"):
+        _hbt_util.recover_adapter = lambda *_args, **_kwargs: None
+
 from collections.abc import Generator
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch

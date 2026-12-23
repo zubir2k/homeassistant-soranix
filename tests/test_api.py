@@ -139,7 +139,7 @@ async def test_get_cover_proxy() -> None:
     """Verify async_get_cover returns image bytes on 200 and None on 404."""
     session = MagicMock(spec=aiohttp.ClientSession)
     session.request.return_value = FakeResponse(200, {}, raw=b"PNGDATA", headers={"Content-Type": "image/png"})
-    client = SoranixApiClient(session, "192.168.0.179", 8889, "test-token")
+    client = SoranixApiClient(session, "192.0.2.10", 8889, "test-token")
     data, ctype = await client.async_get_cover()
     assert data == b"PNGDATA"
     assert ctype == "image/png"
