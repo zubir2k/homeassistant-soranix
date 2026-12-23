@@ -11,7 +11,7 @@ from .api import SoranixApiClient
 from .const import DEFAULT_PORT
 from .coordinator import SoranixCoordinator
 
-PLATFORMS: list[Platform] = [Platform.MEDIA_PLAYER]
+PLATFORMS: list[Platform] = [Platform.MEDIA_PLAYER, Platform.BINARY_SENSOR]
 
 type SoranixConfigEntry = ConfigEntry[SoranixCoordinator]
 
