@@ -17,7 +17,7 @@ from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import SoranixConfigEntry
-from .const import DOMAIN
+from .const import DOMAIN, SERVICE_ICONS, SERVICE_NAMES
 from .coordinator import SoranixCoordinator
 
 PARALLEL_UPDATES = 1
@@ -30,18 +30,27 @@ class SoranixSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[SoranixCoordinator], StateType]
 
 
+def _format_service(coordinator: SoranixCoordinator) -> str | None:
+    """Return a human-readable service name from Soranix status."""
+    if not coordinator.data:
+        return None
+    svc = coordinator.data.get("service")
+    if not isinstance(svc, str) or not svc:
+        return None
+    return SERVICE_NAMES.get(svc, svc)
+
+
 SENSORS: tuple[SoranixSensorEntityDescription, ...] = (
     SoranixSensorEntityDescription(
         key="service",
         translation_key="service",
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda coordinator: (
-            coordinator.data.get("service") if coordinator.data else None
-        ),
+        value_fn=_format_service,
     ),
     SoranixSensorEntityDescription(
         key="version",
         translation_key="version",
+        icon="mdi:tag-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda coordinator: (
@@ -51,6 +60,7 @@ SENSORS: tuple[SoranixSensorEntityDescription, ...] = (
     SoranixSensorEntityDescription(
         key="host",
         translation_key="host",
+        icon="mdi:ip-network-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda coordinator: coordinator.client.host,
@@ -93,6 +103,18 @@ class SoranixSensor(CoordinatorEntity[SoranixCoordinator], SensorEntity):
             model="Desktop Player",
             sw_version=coordinator.data.get("version") if coordinator.data else None,
         )
+
+    @property
+    def icon(self) -> str | None:
+        """Return a dynamic icon for the active service sensor."""
+        if self.entity_description.key == "service":
+            svc = (
+                self.coordinator.data.get("service")
+                if self.coordinator.data
+                else None
+            )
+            return SERVICE_ICONS.get(str(svc), "mdi:music-box-multiple")
+        return super().icon
 
     @property
     def native_value(self) -> StateType:

@@ -53,7 +53,7 @@ async def test_media_player_state_and_attributes(
     assert state.attributes["media_position"] == 42
     assert state.attributes["shuffle"] is True
     assert state.attributes["repeat"] == RepeatMode.ALL
-    assert state.attributes["source"] == "spotify"
+    assert state.attributes["source"] == "Spotify"
     assert state.attributes["service"] == "spotify"
 
     # Paused -> Idle -> Off -> Unavailable

@@ -24,7 +24,7 @@ from homeassistant.util import dt as dt_util
 
 from . import SoranixConfigEntry
 from .api import SoranixAuthError, SoranixConnectionError, SoranixError
-from .const import DOMAIN
+from .const import DOMAIN, SERVICE_NAMES
 from .coordinator import SoranixCoordinator
 
 PARALLEL_UPDATES = 1
@@ -189,7 +189,10 @@ class SoranixMediaPlayer(CoordinatorEntity[SoranixCoordinator], MediaPlayerEntit
     @property
     def source(self) -> str | None:
         """Return the active Soranix music service."""
-        return self._status.get("service")
+        svc = self._status.get("service")
+        if not isinstance(svc, str) or not svc:
+            return None
+        return SERVICE_NAMES.get(svc, svc)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

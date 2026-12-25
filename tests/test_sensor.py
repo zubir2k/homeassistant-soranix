@@ -28,7 +28,25 @@ async def test_diagnostic_sensors(
 
     source_state = hass.states.get(SOURCE_ENTITY_ID)
     assert source_state is not None
-    assert source_state.state == "spotify"
+    assert source_state.state == "Spotify"
+    assert source_state.attributes["icon"] == "mdi:spotify"
+
+    # Switching service maps short codes to human-readable names and icons
+    coordinator = mock_config_entry.runtime_data
+    for code, expected, expected_icon in (
+        ("ytm", "YouTube Music", "mdi:youtube"),
+        ("px", "Plex", "mdi:plex"),
+        ("rb", "Radio", "mdi:radio"),
+    ):
+        mock_soranix_client.async_get_status.return_value = {
+            **SAMPLE_STATUS,
+            "service": code,
+        }
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        state = hass.states.get(SOURCE_ENTITY_ID)
+        assert state.state == expected
+        assert state.attributes["icon"] == expected_icon
 
     # Version and Host are disabled by default
     assert hass.states.get(VERSION_ENTITY_ID) is None
