@@ -57,6 +57,21 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Enable custom integrations in all tests."""
 
 
+@pytest.fixture(autouse=True)
+def mock_github_release() -> Generator[AsyncMock]:
+    """Prevent real GitHub API requests during tests."""
+    with patch(
+        "custom_components.soranix.coordinator.SoranixReleaseCoordinator._async_update_data",
+        new_callable=AsyncMock,
+        return_value={
+            "version": "1.0.351",
+            "url": "https://github.com/mixooo/Soranix/releases/tag/v1.0.351",
+            "summary": "Soranix 1.0.351 release notes",
+        },
+    ) as mock_release:
+        yield mock_release
+
+
 @pytest.fixture
 def mock_config_entry() -> MockConfigEntry:
     """Return a mock Soranix config entry."""

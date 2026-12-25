@@ -38,6 +38,19 @@
       "reconfigure_successful": "Re-configuration was successful."
     }
   },
+  "entity": {
+    "sensor": {
+      "service": {
+        "name": "Source"
+      },
+      "version": {
+        "name": "Version"
+      },
+      "host": {
+        "name": "Host"
+      }
+    }
+  },
   "exceptions": {
     "auth_failed": {
       "message": "Soranix authentication failed. Please re-authenticate with the current Bearer token."

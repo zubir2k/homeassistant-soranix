@@ -38,6 +38,19 @@
       "reconfigure_successful": "Konfigurasi semula berjaya."
     }
   },
+  "entity": {
+    "sensor": {
+      "service": {
+        "name": "Sumber"
+      },
+      "version": {
+        "name": "Versi"
+      },
+      "host": {
+        "name": "Hos"
+      }
+    }
+  },
   "exceptions": {
     "auth_failed": {
       "message": "Pengesahan Soranix gagal. Sila sahkan semula dengan token Bearer semasa."
