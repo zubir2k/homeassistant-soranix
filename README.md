@@ -1,10 +1,10 @@
 ![Soranix](custom_components/soranix/brand/logo.png)
 
-[![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-soranix?style=social)](https://github.com/zubir2k/homeassistant-soranix/stargazers)
-[![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
-![GitHub all releases](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=Download%20Count&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.soranix.total)
-[![Buy](https://img.shields.io/badge/Belanja-Coffee-yellow.svg)](https://zubirco.de/buymecoffee)
-[![GitHub Release](https://img.shields.io/github/release/zubir2k/homeassistant-soranix.svg)](https://github.com/zubir2k/homeassistant-soranix/releases/)
+[![GitHub Repo stars](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/stars.svg)](https://github.com/zubir2k/homeassistant-soranix/stargazers)
+[![hacs_badge](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/hacs-integration.svg)](https://github.com/hacs/integration)
+[![Download Count](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/installs.svg)](https://analytics.home-assistant.io/)
+[![Buy](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/belanja-coffee.svg)](https://zubirco.de/buymecoffee)
+[![GitHub Release](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/release.svg)](https://github.com/zubir2k/homeassistant-soranix/releases/)
 
 > [!Note]
 > Requires **Soranix 1.0.350 or newer** (with Local API LAN support) and **Home Assistant 2024.11 or newer**. On Home Assistant 2026.11+ it installs from **Settings > Marketplace**.
