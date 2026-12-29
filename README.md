@@ -1,6 +1,7 @@
 ![Soranix](custom_components/soranix/brand/logo.png)
 
 [![GitHub Repo stars](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/stars.svg)](https://github.com/zubir2k/homeassistant-soranix/stargazers)
+[![hacs_badge](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/hacs-default.svg)](https://github.com/hacs/default)
 [![hacs_badge](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/hacs-integration.svg)](https://github.com/hacs/integration)
 [![Download Count](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/installs.svg)](https://analytics.home-assistant.io/)
 [![Buy](https://raw.githubusercontent.com/zubir2k/homeassistant-soranix/badges/belanja-coffee.svg)](https://zubirco.de/buymecoffee)
@@ -22,8 +23,8 @@
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zubir2k&repository=homeassistant-soranix&category=integration)
 
-1. Click the badge above, or open **Settings > Marketplace** (Home Assistant 2026.11+) / **HACS > Integrations** and add `https://github.com/zubir2k/homeassistant-soranix` as a custom repository (Category: **Integration**).
-2. Download **Soranix** and restart Home Assistant.
+1. Open **Settings > Marketplace** (Home Assistant 2026.11+) or **HACS**, search for **Soranix**, and install it (or click the badge above; if it doesn't appear yet, add `https://github.com/zubir2k/homeassistant-soranix` as a custom repository of type **Integration** as a fallback).
+2. Restart Home Assistant.
 
 ### Manual
 
