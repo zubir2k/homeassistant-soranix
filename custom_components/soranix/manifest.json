@@ -4,6 +4,7 @@
   "categories": ["media_entertainment"],
   "codeowners": ["@zubir2k"],
   "config_flow": true,
+  "dependencies": ["http"],
   "documentation": "https://github.com/zubir2k/homeassistant-soranix",
   "integration_type": "device",
   "iot_class": "local_polling",
@@ -11,5 +12,5 @@
   "loggers": ["custom_components.soranix"],
   "quality_scale": "silver",
   "requirements": [],
-  "version": "0.2.4"
+  "version": "0.2.5"
 }

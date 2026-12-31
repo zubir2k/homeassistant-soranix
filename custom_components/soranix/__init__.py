@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TOKEN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SoranixApiClient
-from .const import DEFAULT_PORT, DOMAIN
+from .const import DEFAULT_PORT, DOMAIN, VERSION
 from .coordinator import SoranixCoordinator, SoranixReleaseCoordinator
+
+FRONTEND_URL_BASE = "/soranix_files"
+FRONTEND_DIR = Path(__file__).parent / "frontend"
 
 PLATFORMS: list[Platform] = [
     Platform.MEDIA_PLAYER,
@@ -40,6 +47,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: SoranixConfigEntry) -> b
         release_coordinator = SoranixReleaseCoordinator(hass)
         domain_data["release_coordinator"] = release_coordinator
         await release_coordinator.async_refresh()
+
+    if not domain_data.get("frontend_registered") and getattr(hass, "http", None):
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(FRONTEND_URL_BASE, str(FRONTEND_DIR), False)]
+        )
+        if "frontend_extra_module_url" in hass.data:
+            add_extra_js_url(hass, f"{FRONTEND_URL_BASE}/soranix-card.js?v={VERSION}")
+        domain_data["frontend_registered"] = True
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
