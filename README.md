@@ -13,7 +13,9 @@
 ## Features
 - Live playback state (`playing`, `paused`, `idle`), track title, artist, album, cover art, duration, and position.
 - Full transport controls: **Play**, **Pause**, **Stop**, **Next**, **Previous**, **Seek**, **Volume**, **Shuffle**, and **Repeat**.
-- Reports the active Soranix music service (`spotify`, `ytm`, `sc`, `nd`, `px`, `rb`, `lf`) as `source`.
+- Reports the active Soranix music service (`Spotify`, `YouTube Music`, `SoundCloud`, `Plex`, `Radio`, `Navidrome`, `Jellyfin`, `TuneIn`, `Pandora`, `Local player`) on `media_player` (`source`) and a dedicated diagnostic `sensor` with dynamic service icons.
+- **Connectivity `binary_sensor`** (`on` / `off` even when `media_player` goes `unavailable`) and **`update` entity** for new Soranix releases.
+- Bundled **Soranix Dashboard Card** (`custom:soranix-card`) with Winamp `.wsz` skin support, spectrum visualizer, and floating sound notes.
 - Authenticated via Soranix's 256-bit Bearer token with automatic re-authentication and reconfigure flows if the token or IP changes.
 - Config entry diagnostics with automatic redaction of host and token secrets.
 
@@ -41,6 +43,24 @@
 2. In Home Assistant, go to **Settings > Devices & services > Add integration > Soranix**.
 3. Enter the PC's IP address, port (`8889`), and the Bearer token.
 
+## Dashboard Card
+The **Soranix Card** (`custom:soranix-card`) is bundled and registered automatically — no manual Lovelace resource setup is needed.
+
+1. Edit any dashboard and choose **Add card > Soranix Card**.
+2. Pick your Soranix `media_player` entity and choose a skin:
+   - **Soranix (default)**
+   - **Winamp Classic (.wsz)**, **Classic Amber (.wsz)**, **Classic Cherry (.wsz)**, **Classic Emerald (.wsz)**
+   - **Custom Winamp skin (.wsz URL)** (place `.wsz` files in `/config/www/skins/` and use `/local/skins/name.wsz`)
+
+```yaml
+type: custom:soranix-card
+entity: media_player.soranix_192_168_1_50
+skin: wsz
+accent: auto
+animation: true
+show_cover: false
+```
+
 ## Example Automation
 ```yaml
 alias: Pause Soranix when leaving home
@@ -61,6 +81,7 @@ actions:
 
 ## 🎖️ Credits & Attribution
 - Built for [Soranix](https://github.com/mixooo/Soranix) by mixooo.
+- Bundled MIT-licensed Classic Winamp skins (`Classic`, `Classic Amber`, `Classic Cherry`, `Classic Emerald`) by Ted Steen and fdeox.
 
 ## 📢 Join us
 - [Soranix Discord](https://discord.gg/NGJ5wzVEd5) for help, ideas and news.
