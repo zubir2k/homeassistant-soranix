@@ -84,6 +84,15 @@ actions:
 - Bundled MIT-licensed Classic Winamp skins (`Classic`, `Classic Amber`, `Classic Cherry`, `Classic Emerald`) by Ted Steen and fdeox.
 
 ## 📢 Join us
+
+<a href="https://home-assistant.my">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://home-assistant.my/badge/ha-malaysia-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://home-assistant.my/badge/ha-malaysia.png">
+    <img alt="Home Assistant Malaysia" src="https://home-assistant.my/badge/ha-malaysia.png" width="240">
+  </picture>
+</a>
+
 - [Soranix Discord](https://discord.gg/NGJ5wzVEd5) for help, ideas and news.
 
 ## 📄 License
